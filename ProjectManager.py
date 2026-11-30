@@ -71,6 +71,15 @@ class ProjectManager:
         self.data.setdefault("projects", {})
         self.data.setdefault("active_project", None)
         self.data.setdefault("deleted_projects", [])
+        added_project_ids = False
+        for project in self.data["projects"].values():
+            if not project.get("id"):
+                project["id"] = str(uuid4())
+                added_project_ids = True
+
+        if added_project_ids:
+            self.save()
+
         self._purge_expired_deleted_projects()
 
     def _purge_expired_deleted_projects(self):
@@ -105,6 +114,7 @@ class ProjectManager:
             return False
 
         self.data["projects"][key] = {
+            "id": str(uuid4()),
             "name": name,
             "status": "Active",
             "details": {
@@ -1069,6 +1079,7 @@ class ProjectManager:
         for key, project in sorted(self.data["projects"].items()):
             projects.append(
                 {
+                    "id": project.get("id", ""),
                     "name": project["name"],
                     "status": project.get("status", "Active"),
                     "estimate_count": len(project["estimates"]),
